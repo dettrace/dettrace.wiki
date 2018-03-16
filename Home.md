@@ -58,3 +58,17 @@ case SYS_yourSystemCall:
 
 After this, your system call should just work.
 ## Overview Of Classes:
+
+### seccomp
+Abstracts over seccomp + eBPF. Loads the defined filter into the kernel and knows how to communicate with the ptrace class.
+### dettraceSystemCall:
+All implemented system calls that derive from systeCall go here. See above for implementing new sytem calls.
+### execution
+This class abstract over a program execution. It runs a program, intercepting all relevant system calls, signals, as well as running the child processes.
+### logger
+Logs events in dettrace. Prints events based on `--debug N` flag, where higher numbers provide more verbosity (from [0, 5].
+### ptracer
+Class that abstracts over the underlying implementations of `ptrace` and provides a higher level API. ptrace::setOptions() sets which events to intercept on.
+### state
+Process specific state that is passed to all system call pre and post hooks.
+### systemCall
