@@ -22,5 +22,39 @@ Seccomp is a system call for secure computation. By itself, it is not very usefu
 
 ## Adding New System Calls
 To add a new unsupported system call:
-a) If the system call requires no interception, please add a new rule for the eBPF filter in seccomp::loadRules() and seccomp::loadRulesDebug() as `allowSyscallNoInter(SYS_name)`;
+
+1) If the system call requires no interception, please add a new rule for the eBPF filter in seccomp::loadRules() and seccomp::loadRulesDebug() as `allowSyscallNoInter(SYS_name)`;
+
+2) If the system call requires interception from the tracer: add a rule `allowSyscallInter(SYS_name)` same as step a). Now seccomp will inform ptrace whenever this system call is called. In dettraceSystemCall create a declaration for your new system call that derives from systemCall:
+```cpp
+// In include/systemCall.hpp
+class systemCall{
+public:
+  systemCall(long syscallNumber, string syscallName);
+  virtual bool handleDetPre(state& s, ptracer& t);
+  virtual void handleDetPost(state& s, ptracer& t);
+
+  const string syscallName;
+  const long syscallNumber;
+};
+```
+The default implementations of `handleDetPre` is to merely return `true`, for `handleDetPost` it is empty. This is useful as you only have to override the functions you need. E.g. many system calls have no work needed in the pre-hook so just override the post-hook.
+```cpp
+// In include/dettraceSystemCall.hpp
+class yourSystemCall : public systemCall{
+public:
+  using systemCall::systemCall; // Always needed
+  void handleDetPost(state& s, ptracer& t) override;
+};
+```
+
+Now, implement the body in `src/dettraceSystemCalls.cpp`. The default declarations avoid a lot of boiler plate that was needed before.
+
+3) Now add a line to the switch statement `execution::getSystemCall(int syscallNumber, string syscallName)` in `src/execution.cpp`.
+```cpp
+case SYS_yourSystemCall:
+      return make_unique<yourSystemCallSystemCall>(syscallNumber, syscallName);
+```
+
+After this, your system call should just work.
 ## Overview Of Classes:
