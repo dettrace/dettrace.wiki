@@ -23,9 +23,10 @@ Seccomp is a system call for secure computation. By itself, it is not very usefu
 ## Adding New System Calls
 To add a new unsupported system call:
 
-1) If the system call requires no interception, please add a new rule for the eBPF filter in seccomp::loadRules() and seccomp::loadRulesDebug() as `allowSyscallNoInter(SYS_name)`;
+1) If the system call requires no interception, please add a new rule for the eBPF filter in seccomp::loadRules(bool debug) as `noInterception(SYS_name)`;
 
-2) If the system call requires interception from the tracer: add a rule `allowSyscallInter(SYS_name)` same as step a). Now seccomp will inform ptrace whenever this system call is called. In dettraceSystemCall create a declaration for your new system call that derives from systemCall:
+2) If the system call requires interception from the tracer: add a rule `interception(SYS_name)` same as step 1). Seccomp will now inform ptrace whenever this system call is called. Some system calls are special cases, like `access`, for extra debugging output, we want it intercepted if the debug flag is set. Use `interception(SYS_name, debug)`, for this. Where `debug` is the parameter passed the `loadRules()` function.
+3) In dettraceSystemCall create a declaration for your new system call that derives from systemCall:
 ```cpp
 // In include/systemCall.hpp
 class systemCall{
@@ -48,20 +49,20 @@ public:
 };
 ```
 
-Now, implement the body in `src/dettraceSystemCalls.cpp`. The default declarations avoid a lot of boiler plate that was needed before.
+4) Now, implement the body in `src/dettraceSystemCalls.cpp`. The default declarations avoid a lot of boiler plate that was needed before.
 
-3) Now add a line to the switch statement `execution::getSystemCall(int syscallNumber, string syscallName)` in `src/execution.cpp`.
+5) Now add a line to the switch statement `execution::getSystemCall(int syscallNumber, string syscallName)` in `src/execution.cpp`.
 ```cpp
 case SYS_yourSystemCall:
       return make_unique<yourSystemCallSystemCall>(syscallNumber, syscallName);
 ```
 
-After this, your system call should just work.
+After this, your system call should _just work_™.
 ## Overview Of Classes:
 
 ### seccomp
 Abstracts over seccomp + eBPF. Loads the defined filter into the kernel and knows how to communicate with the ptrace class.
-### dettraceSystemCall:
+### dettraceSystemCall
 All implemented system calls that derive from systeCall go here. See above for implementing new sytem calls.
 ### execution
 This class abstract over a program execution. It runs a program, intercepting all relevant system calls, signals, as well as running the child processes.
@@ -72,3 +73,4 @@ Class that abstracts over the underlying implementations of `ptrace` and provide
 ### state
 Process specific state that is passed to all system call pre and post hooks.
 ### systemCall
+This is the abstract representation of a system call. Actual system calls should derive from this class. It provides default implementations for the pre and post hook to avoid too much boiler plate. Base classes should also derive the constructor with the C++11 feature: `using systemCall::systemCall`.
