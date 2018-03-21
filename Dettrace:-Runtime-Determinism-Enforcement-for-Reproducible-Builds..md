@@ -1,4 +1,4 @@
-## How Dettrace works Overview
+## How Dettrace works? Overview
 Dettrace uses `ptrace` with `seccomp` and `eBPF` to intercept only a subset of the system calls.
 Simply, any process may be ran inside ptrace as `dettrace ./program <arg1> ... <argN>`.
 
