@@ -26,16 +26,21 @@ sudo chgrp -R your_username wheezy/
 sudo chown -R your_username wheezy/
 ```
 
-Now, you can `chroot` into your Wheezy chroot, using the chroot command ;)
+Now, it is possible to `chroot` into your Wheezy chroot, using the chroot command ;)
+For example:
 ```bash
 $> sudo chroot wheezy/
 $> # Commands are now inside chroot!
 ```
 
+Instead, we should `chroot` using the following command, setting the LC_ALL env-variable to avoid locale warnings:
+```bash
+$> LC_ALL=C sudo unshare -m chroot wheezy bash
+$> # You're now inside the chroot with a new mount namespace
+```
+
 We need to set up some mounts and special files the OS needs, however to avoid affecting the mounts in the host OS, we will create a new mount namespace:
 ```bash
-$> sudo unshare -m chroot wheezy bash
-$> # You're now inside the chroot with a new mount namespace
 $> mount proc /proc -t proc
 $> mount devpts /dev/pts -t devpts
 ```
@@ -46,11 +51,12 @@ You can be sure you're not polluting the global namespace by checking your `/etc
 Using the command sequence above to go back into the chroot (if you exit the chroot, you need all the commands, including the mounts).
 
 ## Setting up Wheezy Chroot for package installation.
-The next interesting file is the `/etc/apt/sources.list`, currently it only contains one line `deb https://deb.debian.org/debian wheezy main` this is enough to download packages from the apt repo, but we also want to download source. So we add an entry to this file:
+The next interesting file is the `/etc/apt/sources.list`, currently it only contains one line `deb https://deb.debian.org/debian wheezy main` this is enough to download packages from the apt repo, but we also want to download source. (Note: you may need to install certificates via apt-get to enable https.) So we add an entry to this file:
 ```bash
-echo "deb-src https://deb.debian.org/debian wheezy main" >> /etc/apt/sources.list
-apt-get update
-apt-get install dpkg-dev # You will need this!
+$> apt-get install apt-transport-https ca-certificates
+$> echo "deb-src https://deb.debian.org/debian wheezy main" >> /etc/apt/sources.list
+$> apt-get update
+$> apt-get install dpkg-dev # You will need this!
 ```
 
 Now you should be able to download the source code for a package:
@@ -66,8 +72,8 @@ sl-3.03  sl_3.03-17.debian.tar.gz  sl_3.03-17.dsc  sl_3.03.orig.tar.gz
 
 Here you must also install the dependencies needed by the package and untar the files:
 ```bash
-apt-get -y build-dep sl
-dpkg-source -x *.dsc build
+$> apt-get -y build-dep sl
+$> dpkg-source -x *.dsc build
 ```
 
 You could install it this package now from `sl/build/` by doing `dpkg-buildpackage -us -uc -b`. I get this annoying warning from perl:
@@ -87,6 +93,13 @@ perl: warning: Please check that your locale settings:
 	LANG = "en_US.UTF-8"
 ```
 So I prepend `LC_ALL=C dpkg-buildpackage -us -uc -b` and this runs all the way.
+
+To install your newly built package you should use `dpkg -i`. First, you'll need to change the owner of `/var/cache/man` back to `man`, of course.
+
+```bash
+$> chown -R man /var/cache/man
+$> dpkg -i *.deb
+```
 
 ## Building package from DetTrace
 Exiting the chroot. We can use this chroot to build packages from detTrace as well. The one caveat is that detTrace doesn't need sudo, but after the actions above, some of the files are owned by root. So that detTrace has read/write permissions to all directories and files, we must again run the chown and chgrp commands above.
