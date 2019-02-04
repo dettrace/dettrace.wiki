@@ -32,8 +32,7 @@ For example:
 $> sudo chroot wheezy/
 $> # Commands are now inside chroot!
 ```
-
-Instead, we should `chroot` using the following command, setting the LC_ALL env-variable to avoid locale warnings:
+*But do not do it this way ^*! Instead, we should `chroot` using the following command, setting the LC_ALL env-variable to avoid locale warnings:
 ```bash
 $> LC_ALL=C sudo unshare -m chroot wheezy bash
 $> # You're now inside the chroot with a new mount namespace
@@ -41,6 +40,7 @@ $> # You're now inside the chroot with a new mount namespace
 
 We need to set up some mounts and special files the OS needs, however to avoid affecting the mounts in the host OS, we will create a new mount namespace:
 ```bash
+$> # This is inside the chroot after using the unshare command above.
 $> mount proc /proc -t proc
 $> mount devpts /dev/pts -t devpts
 ```
