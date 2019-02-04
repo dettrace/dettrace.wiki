@@ -1,6 +1,6 @@
 ## What's This?
 This page will show you how to create your own chroots, install them, chroot into them, and install packages.
-Then, using `detTrace`, build packages. As of now, detTrace only supports Debian Wheezy, as newer versions of `dpkg-buildpacakge` use threads and some system calls which we do not yet support (work in progress).
+Then, using `detTrace`, build packages. As of now, detTrace only supports Debian Wheezy, as newer versions of `dpkg-buildpackage` use threads and some system calls which we do not yet support (work in progress).
 
 ## Installing Chroot
 The command `debboostrap` can install Wheezy chroots into your _cwd_:
@@ -32,7 +32,7 @@ For example:
 $> sudo chroot wheezy/
 $> # Commands are now inside chroot!
 ```
-*But do not do it this way ^*! Instead, we should `chroot` using the following command, setting the LC_ALL env-variable to avoid locale warnings:
+**But do not do it this way**! Instead, we should `chroot` using the following command, setting the LC_ALL env-variable to avoid locale warnings:
 ```bash
 $> LC_ALL=C sudo unshare -m chroot wheezy bash
 $> # You're now inside the chroot with a new mount namespace
@@ -53,7 +53,9 @@ Using the command sequence above to go back into the chroot (if you exit the chr
 ## Setting up Wheezy Chroot for package installation.
 The next interesting file is the `/etc/apt/sources.list`, currently it only contains one line `deb https://deb.debian.org/debian wheezy main` this is enough to download packages from the apt repo, but we also want to download source. (Note: you may need to install certificates via apt-get to enable https.) So we add an entry to this file:
 ```bash
+# May or may not be needed
 $> apt-get install apt-transport-https ca-certificates
+# Definitely do it
 $> echo "deb-src https://deb.debian.org/debian wheezy main" >> /etc/apt/sources.list
 $> apt-get update
 $> apt-get install dpkg-dev # You will need this!
@@ -92,7 +94,7 @@ perl: warning: Please check that your locale settings:
 	LC_NAME = "en_US.UTF-8",
 	LANG = "en_US.UTF-8"
 ```
-So I prepend `LC_ALL=C dpkg-buildpackage -us -uc -b` and this runs all the way.
+So I prepend `LC_ALL=C dpkg-buildpackage -us -uc -b` and this runs all the way. (**Or** if you called `unshare` with `LC_ALL=C` as shown above, you shouldn't see this Perl Warning or need to prepend anything to `dpkg-buildpackge`).
 
 To install your newly built package you should use `dpkg -i`. First, you'll need to change the owner of `/var/cache/man` back to `man`, of course.
 
