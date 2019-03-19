@@ -111,3 +111,5 @@ After that is done, you can build from detTrace as so:
 ./bin/dettrace --chroot wheezy/ --working-dir ./wheezy/home/sl/build/ dpkg-buildpackage -uc -us -b
 ```
 Where `--chroot wheezy` is the path to your Wheezy image, `--working-dir` points to the build directory inside of the chroot image where the source of `sl` is. Notice this is running outside the Wheezy image but internally chrooting into the Wheezy image. Also note the `LC_ALL=C` env var is not needed for some reason...
+
+Some builds, such as `clang` may need the `--convert-uids` flag to build succesfully.
