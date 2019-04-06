@@ -61,6 +61,13 @@ $> apt-get update
 $> apt-get install dpkg-dev # You will need this!
 ```
 
+> **Update from 5 April 2019** The main debian package mirror seems to have deprecated wheezy packages. Joe got builds to work by changing the contents of `/etc/apt/sources.list` to point to the Debian archive mirror instead:
+```
+$ cat /etc/apt/sources.list
+deb http://archive.debian.org/debian-archive/debian wheezy main
+deb-src http://archive.debian.org/debian-archive/debian wheezy main
+```
+
 Now you should be able to download the source code for a package:
 ```bash
 $> cd /home/
