@@ -22,8 +22,7 @@ Since we used sudo, the entire folder is own by `root`. While detTrace does not 
 
 The simplest solution is to change the owner to you:
 ```bash
-sudo chgrp -R your_username wheezy/
-sudo chown -R your_username wheezy/
+sudo chown -R your_username:your_groupname wheezy/
 ```
 
 Now, it is possible to `chroot` into your Wheezy chroot, using the chroot command ;)
@@ -111,7 +110,7 @@ $> dpkg -i *.deb
 ```
 
 ## Building package from DetTrace
-Exiting the chroot. We can use this chroot to build packages from detTrace as well. The one caveat is that detTrace doesn't need sudo, but after the actions above, some of the files are owned by root. So that detTrace has read/write permissions to all directories and files, we must again run the chown and chgrp commands above.
+Exiting the chroot. We can use this chroot to build packages from detTrace as well. The one caveat is that detTrace doesn't need sudo, but after the actions above, some of the files are owned by root. So that detTrace has read/write permissions to all directories and files, we must again run the chown command above.
 
 After that is done, you can build from detTrace as so:
 ```bash
