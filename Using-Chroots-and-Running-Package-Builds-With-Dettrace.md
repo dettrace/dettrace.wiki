@@ -25,6 +25,8 @@ The simplest solution is to change the owner to you:
 sudo chown -R your_username:your_groupname wheezy/
 ```
 
+If you are unpacking a pre-existing chroot filesystem tarball, it must also be done via `sudo`. Failing to do so leads to obscure issues later on with, e.g., `apt-get update` hanging if pointed at an internet-based mirror.
+
 Now, it is possible to `chroot` into your Wheezy chroot, using the chroot command ;)
 For example:
 ```bash
