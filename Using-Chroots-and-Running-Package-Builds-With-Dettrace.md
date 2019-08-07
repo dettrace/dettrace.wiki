@@ -25,7 +25,7 @@ The simplest solution is to change the owner to you:
 sudo chown -R your_username:your_groupname wheezy/
 ```
 
-If you are unpacking a pre-existing chroot filesystem tarball, it must also be done via `sudo`. Failing to do so leads to obscure issues later on with, e.g., `apt-get update` hanging if pointed at an internet-based mirror.
+If you are unpacking a pre-existing chroot filesystem tarball, it must also be done via `sudo`. Failing to do so leads to obscure issues later on with, e.g., `apt-get update` hanging if pointed at an internet-based mirror. I think the root cause (pun intended!) is that `tar` needs sudo permissions to create certain special device-like files (at least, without sudo, `tar` issues some warnings along these lines), and if these are missing then the system doesn't work quite right.
 
 Now, it is possible to `chroot` into your Wheezy chroot, using the chroot command ;)
 For example:
