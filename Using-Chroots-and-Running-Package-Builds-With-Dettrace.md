@@ -23,6 +23,7 @@ Since we used sudo, the entire folder is own by `root`. While detTrace does not 
 The simplest solution is to change the owner to you:
 ```bash
 sudo chown -R your_username:your_groupname wheezy/
+sudo chown -R `whoami`:`whoami` wheezy/ # shortcut for above if there's a group named after you
 ```
 
 If you are unpacking a pre-existing chroot filesystem tarball, it must also be done via `sudo`. Failing to do so leads to obscure issues later on with, e.g., `apt-get update` hanging if pointed at an internet-based mirror. I think the root cause (pun intended!) is that `tar` needs sudo permissions to create certain special device-like files (at least, without sudo, `tar` issues some warnings along these lines), and if these are missing then the system doesn't work quite right.
