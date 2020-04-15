@@ -11,3 +11,8 @@
  * ASPLOS 2010: __"CoreDet: a compiler and runtime system for deterministic multithreaded execution"__ https://dl.acm.org/doi/10.1145/1736020.1736029
  * SOSP 2011: __"Dthreads: efficient deterministic multithreading"__ https://dl.acm.org/doi/abs/10.1145/2043556.2043587
  * EuroSys 2013: __"Conversion: multi-version concurrency control for main memory segments"__ https://dl.acm.org/doi/abs/10.1145/2465351.2465365
+
+## Deterministic OS
+ * OSDI 2010: __"Efficient System-Enforced Deterministic Parallelism"__.
+https://dedis.cs.yale.edu/2010/det/papers/osdi10.pdf
+
