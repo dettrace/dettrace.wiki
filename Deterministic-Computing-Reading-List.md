@@ -12,7 +12,8 @@
  * SOSP 2011: __"Dthreads: efficient deterministic multithreading"__ https://dl.acm.org/doi/abs/10.1145/2043556.2043587
  * EuroSys 2013: __"Conversion: multi-version concurrency control for main memory segments"__ https://dl.acm.org/doi/abs/10.1145/2465351.2465365
 
-## Deterministic OS
- * OSDI 2010: __"Efficient System-Enforced Deterministic Parallelism"__.
+## Deterministic Systems
+ * OSDI 2010: __"Efficient System-Enforced Deterministic Parallelism"__
 https://dedis.cs.yale.edu/2010/det/papers/osdi10.pdf
-
+ * OSDI 2014: __"Eidetic Systems"__
+https://www.usenix.org/system/files/conference/osdi14/osdi14-paper-devecsery.pdf
